@@ -1,5 +1,8 @@
 import tensorflow as tf
 import tensorflow_datasets as tfds
+from sklearn import datasets
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import OneHotEncoder
 
 # Ensure TensorFlow 2.x is used
 assert tf.__version__.startswith('2.')
@@ -47,3 +50,30 @@ predictions = model.predict(sample_data)
 predicted_class = tf.argmax(predictions, axis=1).numpy()
 
 print(f"Predicted class: {predicted_class}")
+
+
+# Load dataset
+iris = datasets.load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target.reshape(-1, 1), random_state=42
+)
+
+# One-hot encode target values
+enc = OneHotEncoder(handle_unknown='ignore', sparse_output=False)
+y_train_onehot = enc.fit_transform(y_train)
+y_test_onehot = enc.transform(y_test)
+
+model.fit(
+    X_train, y_train_onehot,
+    epochs=10,
+    validation_data=(X_test, y_test_onehot)
+)
+# Save as a TensorFlow SavedModel by saving to a directory (no file extension)
+# It will save the model architecture, weights, and training configuration in a format that can be reloaded later for inference or further training.
+model.save("my_model")
+
+linear_classifier = tf.estimators.LinearClassifier(feature_columns=[tf.feature_column.numeric_column('features', shape=(4,))], n_classes=3)
+# The hidden units argument in deep neural networks plays a important role in allowing for customization of the network’s size and shape. 
+# Deep neural networks are composed of multiple layers, each consisting of a set of hidden units. 
+# These hidden units are responsible for capturing and representing the complex relationships between the input and output data.
+dnn_classifier = tf.estimators.DNNClassifier(feature_columns=[tf.feature_column.numeric_column('features', shape=(4,))], hidden_units=[128, 64], n_classes=3)
