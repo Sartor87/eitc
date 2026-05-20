@@ -72,8 +72,13 @@ model.fit(
 # It will save the model architecture, weights, and training configuration in a format that can be reloaded later for inference or further training.
 model.save("my_model")
 
-linear_classifier = tf.estimators.LinearClassifier(feature_columns=[tf.feature_column.numeric_column('features', shape=(4,))], n_classes=3)
+linear_classifier = tf.estimator.LinearClassifier(feature_columns=[tf.feature_column.numeric_column('features', shape=(4,))], n_classes=3)
 # The hidden units argument in deep neural networks plays a important role in allowing for customization of the network’s size and shape. 
 # Deep neural networks are composed of multiple layers, each consisting of a set of hidden units. 
 # These hidden units are responsible for capturing and representing the complex relationships between the input and output data.
 dnn_classifier = tf.estimators.DNNClassifier(feature_columns=[tf.feature_column.numeric_column('features', shape=(4,))], hidden_units=[128, 64], n_classes=3)
+
+print("Linear Classifier:")
+print(linear_classifier.evaluate(input_fn=lambda: tf.data.Dataset.from_tensor_slices((X_test, y_test_onehot)).batch(32)))
+print("DNN Classifier:")
+print(dnn_classifier.evaluate(input_fn=lambda: tf.data.Dataset.from_tensor_slices((X_test, y_test_onehot)).batch(32)))
